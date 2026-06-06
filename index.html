@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuizPulse - AI Quiz Generator</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Background Decorative Glowing Orbs -->
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+  <div class="glow-orb orb-3"></div>
+
+  <!-- Main Container -->
+  <main class="app-container">
+    
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+        <h1>Quiz<span>Pulse</span></h1>
+      </div>
+      <div id="api-status-badge" class="api-badge status-disconnected">
+        <span class="badge-dot"></span>
+        <span class="badge-text">API Disconnected</span>
+      </div>
+    </header>
+
+    <!-- Main Card -->
+    <div class="glass-card main-card">
+      
+      <!-- SCREEN 1: API SETUP -->
+      <section id="api-screen" class="screen active">
+        <div class="screen-content text-center">
+          <div class="icon-wrapper glow-pulse">
+            <svg class="screen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <h2>Unlock the AI Power</h2>
+          <p class="subtitle">Enter your Gemini API key to start generating custom quizzes instantly. Your key is stored locally in your browser.</p>
+          
+          <form id="api-form" class="api-form">
+            <div class="input-group">
+              <span class="input-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              </span>
+              <input type="password" id="api-key-input" placeholder="AIzaSy..." required autocomplete="off">
+              <button type="button" id="toggle-key-visibility" class="visibility-btn" aria-label="Toggle password visibility">
+                <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+            
+            <div id="api-error-msg" class="error-msg hidden">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <span>Invalid API Key. Please verify and try again.</span>
+            </div>
+
+            <button type="submit" id="api-submit-btn" class="btn btn-primary btn-glow btn-full">
+              <span>Connect API Key</span>
+              <div class="spinner hidden" id="api-spinner"></div>
+            </button>
+          </form>
+          
+          <div class="api-guide">
+            <p>Don't have a Gemini API key? <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Get one for free here &rarr;</a></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: QUIZ CONFIGURATION -->
+      <section id="config-screen" class="screen">
+        <div class="screen-content">
+          <div class="screen-header">
+            <h2>Generate Your Quiz</h2>
+            <p class="subtitle">Define your topic and set quiz settings. Gemini will draft a tailored set of questions for you.</p>
+          </div>
+
+          <form id="quiz-config-form" class="config-form">
+            <!-- Topic Input -->
+            <div class="form-group">
+              <label for="quiz-topic">Quiz Topic / Subject</label>
+              <div class="topic-input-wrapper">
+                <input type="text" id="quiz-topic" placeholder="e.g., Quantum Physics, JavaScript Closures, World War II, Mythology" required>
+                <div class="topic-suggestions">
+                  <span class="suggestion-pill">JavaScript</span>
+                  <span class="suggestion-pill">World Capitals</span>
+                  <span class="suggestion-pill">Machine Learning</span>
+                  <span class="suggestion-pill">Space Science</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Parameters Grid -->
+            <div class="config-grid">
+              
+              <!-- Question Count -->
+              <div class="form-group">
+                <label for="quiz-count">Number of Questions</label>
+                <div class="range-slider-container">
+                  <input type="range" id="quiz-count" min="5" max="15" step="1" value="10">
+                  <div class="range-value" id="quiz-count-value">10 Questions</div>
+                </div>
+              </div>
+
+              <!-- Difficulty -->
+              <div class="form-group">
+                <label>Difficulty Level</label>
+                <div class="difficulty-selector">
+                  <label class="diff-option">
+                    <input type="radio" name="difficulty" value="Easy">
+                    <span class="diff-btn">Easy</span>
+                  </label>
+                  <label class="diff-option">
+                    <input type="radio" name="difficulty" value="Medium" checked>
+                    <span class="diff-btn">Medium</span>
+                  </label>
+                  <label class="diff-option">
+                    <input type="radio" name="difficulty" value="Hard">
+                    <span class="diff-btn">Hard</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Question Type -->
+              <div class="form-group">
+                <label>Question Type</label>
+                <div class="type-selector">
+                  <label class="type-option">
+                    <input type="radio" name="question-type" value="multiple" checked>
+                    <span class="type-btn">Multiple Choice</span>
+                  </label>
+                  <label class="type-option">
+                    <input type="radio" name="question-type" value="boolean">
+                    <span class="type-btn">True / False</span>
+                  </label>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Generate Button -->
+            <button type="submit" id="generate-btn" class="btn btn-primary btn-glow btn-full mt-lg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
+                <polygon points="12 2 2 22 22 22"/>
+                <path d="M12 18V6"/>
+              </svg>
+              <span>Generate Quiz ✨</span>
+            </button>
+          </form>
+
+          <div class="config-actions">
+            <button type="button" id="disconnect-key-btn" class="btn-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>
+                <line x1="12" y1="2" x2="12" y2="12"/>
+              </svg>
+              <span>Disconnect Key</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: GENERATION LOADING SCREEN -->
+      <section id="loading-screen" class="screen">
+        <div class="screen-content text-center">
+          <div class="loading-animation-container">
+            <div class="radar-spinner">
+              <div class="circle"></div>
+              <div class="circle"></div>
+              <div class="circle"></div>
+            </div>
+            <div class="loading-icon-pulse">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 22 22 22"/>
+              </svg>
+            </div>
+          </div>
+          
+          <h2 id="loading-title">Connecting to Gemini...</h2>
+          <p class="subtitle mt-sm" id="loading-subtitle">Initializing deep-thinking sequence.</p>
+
+          <!-- Loading Progress Checklist -->
+          <div class="loading-steps">
+            <div class="step-item active" id="step-connect">
+              <span class="step-indicator"></span>
+              <span class="step-text">Reaching out to model...</span>
+            </div>
+            <div class="step-item" id="step-generate">
+              <span class="step-indicator"></span>
+              <span class="step-text">Formulating custom questions...</span>
+            </div>
+            <div class="step-item" id="step-parse">
+              <span class="step-indicator"></span>
+              <span class="step-text">Structuring options & explanations...</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: PLAYING THE QUIZ -->
+      <section id="play-screen" class="screen">
+        <div class="screen-content">
+          <!-- Quiz Top Info Header -->
+          <div class="quiz-play-header">
+            <div class="quiz-info">
+              <h3 id="play-quiz-title">Quiz Topic</h3>
+              <p class="meta-info"><span id="play-difficulty-badge" class="badge">Medium</span></p>
+            </div>
+            
+            <div class="timer-container">
+              <svg class="timer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+              <span id="quiz-timer">00:00</span>
+            </div>
+          </div>
+
+          <!-- Progress bar -->
+          <div class="progress-bar-container">
+            <div class="progress-info">
+              <span>Question <span id="current-question-num">1</span> of <span id="total-questions-num">10</span></span>
+              <span>Score: <span id="current-live-score">0</span></span>
+            </div>
+            <div class="progress-track">
+              <div id="quiz-progress-fill" class="progress-fill" style="width: 10%;"></div>
+            </div>
+          </div>
+
+          <!-- Question Body -->
+          <div class="question-container">
+            <h2 id="question-text">Loading question text...</h2>
+          </div>
+
+          <!-- Choices Options Wrapper -->
+          <div id="choices-container" class="choices-grid">
+            <!-- Dynamically populated choices buttons -->
+          </div>
+
+          <!-- Explanation Panel (Collapsed by default, expands on select) -->
+          <div id="explanation-panel" class="explanation-card hidden">
+            <div class="explanation-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="explanation-icon">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="16" x2="12" y2="12"/>
+                <line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+              <h4>Explanation</h4>
+            </div>
+            <p id="explanation-text">Explanation content goes here.</p>
+          </div>
+
+          <!-- Action Footer -->
+          <div class="quiz-actions-footer">
+            <button id="quit-quiz-btn" class="btn btn-outline btn-sm">Quit</button>
+            <button id="next-question-btn" class="btn btn-primary btn-glow btn-sm" disabled>
+              <span>Next Question</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon-right">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: RESULTS & SUMMARY -->
+      <section id="results-screen" class="screen">
+        <div class="screen-content text-center">
+          <h2>Quiz Completed!</h2>
+          <p class="subtitle" id="results-quiz-title">Quiz Topic Summary</p>
+
+          <!-- Circular Score Indicator -->
+          <div class="score-circle-container">
+            <svg class="score-svg" viewBox="0 0 100 100">
+              <circle class="score-bg" cx="50" cy="50" r="40"/>
+              <circle class="score-progress" id="score-progress-circle" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+            </svg>
+            <div class="score-text-wrapper">
+              <span class="score-percentage" id="score-percent-val">0%</span>
+              <span class="score-fraction" id="score-fraction-val">0/10</span>
+            </div>
+          </div>
+
+          <!-- Custom Feedback Message -->
+          <h3 id="result-feedback-title" class="feedback-heading">Exceptional Work!</h3>
+          <p id="result-feedback-msg" class="feedback-desc">You showed absolute mastery over this subject material.</p>
+
+          <!-- Stats Quick View -->
+          <div class="stats-row">
+            <div class="stat-box">
+              <span class="stat-val" id="stat-time-val">01:30</span>
+              <span class="stat-label">Total Time</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-val" id="stat-accuracy-val">100%</span>
+              <span class="stat-label">Accuracy</span>
+            </div>
+          </div>
+
+          <!-- Detailed Review Accordion -->
+          <div class="review-section">
+            <h3>Detailed Review</h3>
+            <div id="review-list" class="review-list">
+              <!-- Dynamically populated review items -->
+            </div>
+          </div>
+
+          <!-- Buttons -->
+          <div class="results-actions">
+            <button id="retry-quiz-btn" class="btn btn-outline">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+              </svg>
+              <span>Replay Quiz</span>
+            </button>
+            <button id="new-quiz-btn" class="btn btn-primary btn-glow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span>Create New Quiz</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Script File -->
+  <script src="app.js"></script>
+</body>
+</html>
